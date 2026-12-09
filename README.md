@@ -1,8 +1,8 @@
-# ESOGÜ Hazırlık Not Hesaplayıcı (Level 2)
+# ESOGÜ Prep Grade Calculator (Level 2)
 
-Notlarını gir, ortalamanı ve Endterm'den gereken notu anında gör.
+Enter your grades and instantly see your average and the Endterm grade you need.
 
-Canlı sayfa: https://elektriksiz-elektronik.github.io/esogu-hazirlik-not-hesaplayici/
+Live page: https://elektriksiz-elektronik.github.io/esogu-hazirlik-not-hesaplayici/
 
 Efe Çırpılarlı - Elektriksiz Elektronik
 https://www.linkedin.com/in/efe-cirpilarli
