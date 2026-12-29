@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="tc" content="#0e2352">
-<meta name="description" content="ESOGÜ prep school grade calculator: enter your grades and instantly see your average and the Endterm grade you need.">
+<meta name="description" content="ESOGÜ prep school grade calculator for Level 1, Level 2 and Level 3: enter your grades and instantly see your average and the Endterm grade you need.">
 <meta name="author" content="Efe Çırpılarlı - Elektriksiz Elektronik">
 <title>ESOGÜ Prep Grade Calculator</title>
 <link rel="canonical" href="https://elektriksiz-elektronik.github.io/esogu-hazirlik-not-hesaplayici/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="ESOGÜ Prep Grade Calculator (Level 2)">
-<meta property="og:description" content="Enter your grades and instantly see your average and the Endterm grade you need.">
+<meta property="og:title" content="ESOGÜ Prep Grade Calculator (Levels 1, 2 and 3)">
+<meta property="og:description" content="Pick your level, enter your grades and instantly see your average and the Endterm grade you need.">
 <meta property="og:url" content="https://elektriksiz-elektronik.github.io/esogu-hazirlik-not-hesaplayici/">
 <meta property="og:image" content="https://elektriksiz-elektronik.github.io/esogu-hazirlik-not-hesaplayici/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Prep Grade Calculator Level 2">
+<meta property="og:image:alt" content="Prep Grade Calculator for Levels 1, 2 and 3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230e2352'/%3E%3Cpath d='M18 46L46 18' stroke='%23ffd84a' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='21' r='7' fill='%23ffd84a'/%3E%3Ccircle cx='43' cy='43' r='7' fill='%23ffd84a'/%3E%3C/svg%3E">
 <script>
@@ -90,10 +90,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--ring); outline-
 
 /* Header */
 .hero { background: var(--hero); color: var(--hero-ink); border-radius: 0 0 22px 22px; }
-.hero-in {
-  max-width: var(--col); margin: 0 auto; padding: 20px 16px 22px;
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-}
+.hero-in { max-width: var(--col); margin: 0 auto; padding: 20px 16px 22px; }
+.hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
 .nb { white-space: nowrap; }
 .lvl {
@@ -109,6 +107,22 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
 .theme .i-sun { display: none; }
 .theme[data-mode="dark"] .i-sun { display: block; }
 .theme[data-mode="dark"] .i-moon { display: none; }
+
+/* Level selector */
+.seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 16px; padding: 4px;
+  border: 1.5px solid var(--hero-line); border-radius: 16px;
+}
+.seg-opt { position: relative; display: block; margin: 0; }
+.seg-opt input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg-opt span {
+  display: grid; place-items: center; height: 44px; border-radius: 11px; color: var(--hero-ink);
+  font-size: 15px; font-weight: 700; line-height: 1; transition: background-color .15s, color .15s;
+}
+.seg-opt input:checked + span { background: var(--mark); color: var(--on-mark); }
+.seg-opt input:focus-visible + span { outline: 3px solid var(--mark); outline-offset: 2px; }
+@media (hover: hover) { .seg-opt input:not(:checked):hover + span { background: rgba(255, 255, 255, .1); } }
+.rule { margin: 12px 2px 0; color: var(--hero-muted); font-size: 13.5px; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 
 /* Result bar */
 .result {
@@ -141,6 +155,7 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
 .fill[data-tier="good"] { background: var(--t-good); }
 .fill[data-tier="warn"] { background: var(--t-warn); }
 .fill[data-tier="bad"] { background: var(--t-bad); }
+.ruler[data-zones="2"] .track { background: linear-gradient(to right, var(--z-bad) 70%, var(--z-good) 70%); }
 .tick { position: absolute; top: -3px; width: 0; height: 14px; }
 .tick::before { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: 14px; border-radius: 1px; background: #fff; opacity: .92; }
 .tick i {
@@ -233,6 +248,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 }
 @media (min-width: 600px) {
   .hero-in { padding: 24px 16px 26px; }
+  .seg { max-width: 440px; margin-top: 18px; }
+  .rule { font-size: 14px; }
   h1 { font-size: 26px; }
   .lvl { font-size: 13px; }
   .score { font-size: 44px; }
@@ -249,7 +266,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 }
 @media (min-width: 960px) {
   :root { --col: 760px; }
-  .hero-in { padding: 30px 16px 32px; align-items: center; }
+  .hero-in { padding: 30px 16px 32px; }
+  .hero-row { align-items: center; }
   h1 { font-size: 32px; }
   .lvl { font-size: 14px; padding: 4px 12px; }
   .score { font-size: 48px; }
@@ -258,6 +276,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   h2 { font-size: 24px; }
 }
 @media (max-height: 480px) and (max-width: 959px) {
+  .seg-opt span { height: 38px; }
+  .rule { display: none; }
   .res-in { padding-top: 6px; padding-bottom: 6px; }
   .score { font-size: 32px; }
   .entered, .tick i { display: none; }
@@ -269,11 +289,19 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 
 <header class="hero">
   <div class="hero-in">
-    <h1>Prep Grade <span class="nb">Calculator <span class="lvl">Level 2</span></span></h1>
-    <button type="button" class="theme" id="theme" data-mode="light" aria-label="Switch to dark theme">
-      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+    <div class="hero-row">
+      <h1>Prep Grade <span class="nb">Calculator <span class="lvl" id="lvl">Level 2</span></span></h1>
+      <button type="button" class="theme" id="theme" data-mode="light" aria-label="Switch to dark theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Level" aria-describedby="rule">
+      <label class="seg-opt"><input type="radio" name="level" value="1" autocomplete="off"><span>Level 1</span></label>
+      <label class="seg-opt"><input type="radio" name="level" value="2" autocomplete="off" checked><span>Level 2</span></label>
+      <label class="seg-opt"><input type="radio" name="level" value="3" autocomplete="off"><span>Level 3</span></label>
+    </div>
+    <p class="rule" id="rule">80 or above gets the exemption exam. 70 or above moves to Level 3. Below 70 fails.</p>
   </div>
 </header>
 
@@ -300,10 +328,10 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
         <span class="entered" id="filled">0/100 entered</span>
       </div>
     </div>
-    <div class="ruler" aria-hidden="true">
+    <div class="ruler" id="ruler" data-zones="3" aria-hidden="true">
       <div class="track"><div class="fill" id="fill" data-tier="none"></div></div>
-      <span class="tick" style="left:70%"><i>70</i></span>
-      <span class="tick" style="left:80%"><i>80</i></span>
+      <span class="tick" id="t1" style="left:80%"><i>80</i></span>
+      <span class="tick" id="t2" style="left:70%"><i>70</i></span>
     </div>
   </div>
 </aside>
@@ -319,16 +347,17 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 
   // Blocks in screen order. The weights (w) are written once here, the labels and the calculation both read them from here.
   // max: upper limit of the grade (100 if missing).
+  // quiz: the block is part of the 30% quiz share. off1: the box does not exist in Level 1.
   var BLOCKS = [
-    { title: "General Quiz", w: 3, cells: [
+    { title: "General Quiz", w: 3, quiz: true, cells: [
       { id: "g1", cap: "1", aria: "General Quiz 1" }, { id: "g2", cap: "2", aria: "General Quiz 2" },
       { id: "g3", cap: "3", aria: "General Quiz 3" }, { id: "g4", cap: "4", aria: "General Quiz 4" } ] },
-    { title: "Writing Quiz", w: 3, cells: [
+    { title: "Writing Quiz", w: 3, quiz: true, cells: [
       { id: "w1", cap: "1", aria: "Writing Quiz 1" }, { id: "w2", cap: "2", aria: "Writing Quiz 2" },
-      { id: "w3", cap: "3", aria: "Writing Quiz 3" }, { id: "w4", cap: "4", aria: "Writing Quiz 4" } ] },
-    { title: "Speaking Quiz", w: 3, single: true, cells: [
+      { id: "w3", cap: "3", aria: "Writing Quiz 3" }, { id: "w4", cap: "4", aria: "Writing Quiz 4", off1: true } ] },
+    { title: "Speaking Quiz", w: 3, quiz: true, single: true, cells: [
       { id: "sp", aria: "Speaking Quiz" } ] },
-    { title: "Pop Quiz", unit: "/25", w: 0.75, max: 25, cells: [
+    { title: "Pop Quiz", unit: "/25", w: 0.75, max: 25, quiz: true, cells: [
       { id: "pp1", cap: "1", aria: "Pop Quiz 1, out of 25" }, { id: "pp2", cap: "2", aria: "Pop Quiz 2, out of 25" },
       { id: "pp3", cap: "3", aria: "Pop Quiz 3, out of 25" }, { id: "pp4", cap: "4", aria: "Pop Quiz 4, out of 25" } ] },
     { title: "Mini Talk", w: 2, cells: [
@@ -346,16 +375,46 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   var byId = {};
   BLOCKS.forEach(function (b) {
     b.cells.forEach(function (c) {
-      byId[c.id] = { id: c.id, w: c.w !== undefined ? c.w : b.w, max: b.max || 100 };
+      byId[c.id] = { id: c.id, w: c.w !== undefined ? c.w : b.w, max: b.max || 100, quiz: !!b.quiz, off1: !!c.off1 };
     });
   });
   var FIELDS = ORDER.map(function (id) { return byId[id]; });
 
-  var TIERS = [
-    { min: 80, t: "Exemption exam", k: "good" },
-    { min: 70, t: "Moves to Level 3", k: "warn" },
-    { min: 0, t: "Failed", k: "bad" }
-  ];
+  // What each level changes: the tiers (score limits and their names) and the short rule shown under the level buttons.
+  // Level 1 also changes the quiz weights and has no Writing Quiz 4 (see weightOf and isActive). Level 2 is the default.
+  var LEVELS = {
+    1: {
+      tiers: [
+        { min: 70, t: "Moves to Level 2", k: "good" },
+        { min: 0, t: "Failed", k: "bad" }
+      ],
+      rule: "70 or above moves to Level 2. Below 70 fails."
+    },
+    2: {
+      tiers: [
+        { min: 80, t: "Exemption exam", k: "good" },
+        { min: 70, t: "Moves to Level 3", k: "warn" },
+        { min: 0, t: "Failed", k: "bad" }
+      ],
+      rule: "80 or above gets the exemption exam. 70 or above moves to Level 3. Below 70 fails."
+    },
+    3: {
+      tiers: [
+        { min: 70, t: "Exemption exam", k: "good" },
+        { min: 0, t: "Failed", k: "bad" }
+      ],
+      rule: "70 or above gets the exemption exam. Below 70 fails."
+    }
+  };
+
+  // Level 1 shares the 30% quiz weight between 9 equal slots: 4 General, 3 Writing, 1 Speaking and the 4 Pop Quizzes together as one.
+  // So each General, Writing and Speaking quiz is worth 30/9 and each Pop Quiz 30/36. Every other grade keeps its weight.
+  function weightOf(f, level) {
+    if (level === 1 && f.quiz) return f.max < 100 ? 30 / 36 : 30 / 9;
+    return f.w;
+  }
+  // Level 1 has no Writing Quiz 4.
+  function isActive(f, level) { return !(level === 1 && f.off1); }
 
   // Converts the text in a box to a 0-100 scale. pct is null if the box is empty.
   // If it is not a number it counts as empty, if it is out of range it is clamped to the limit. bad=true in both cases.
@@ -369,17 +428,20 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     };
   }
 
-  // The calculation is here. Box texts go in, everything shown on screen comes out.
-  function compute(raw) {
+  // The calculation is here. Box texts and the level go in, everything shown on screen comes out.
+  function compute(raw, level) {
+    var TIERS = LEVELS[level].tiers;
     var sum = 0, filledW = 0, vals = {}, bad = {};
 
     FIELDS.forEach(function (f) {
+      if (!isActive(f, level)) { vals[f.id] = null; bad[f.id] = null; return; }
       var g = readGrade(raw[f.id], f.max);
+      var w = weightOf(f, level);
       vals[f.id] = g.pct;
       bad[f.id] = g.bad;
       if (g.pct !== null) {
-        sum += g.pct * f.w / 100;
-        filledW += f.w;
+        sum += g.pct * w / 100;
+        filledW += w;
       }
     });
 
@@ -426,10 +488,16 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function pct(w) { return String(w) + "%"; }
+  var level = 2;
+  function pct(w) { return String(Math.round(w * 100) / 100) + "%"; }
+  function activeCells(b) {
+    return b.cells.filter(function (c) { return isActive(byId[c.id], level); });
+  }
   function chipText(b) {
-    if (b.pair) return b.cells.map(function (c) { return pct(c.w); }).join(" + ");
-    return b.cells.length > 1 ? b.cells.length + " x " + pct(b.w) : pct(b.w);
+    var cells = activeCells(b);
+    if (b.pair) return cells.map(function (c) { return pct(weightOf(byId[c.id], level)); }).join(" + ");
+    var w = pct(weightOf(byId[cells[0].id], level));
+    return cells.length > 1 ? cells.length + " x " + w : w;
   }
 
   var inputs = {};
@@ -468,8 +536,10 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     sec.appendChild(head);
 
     var grid = b.single ? sec : make("div", "cells" + (b.pair ? " cells--2" : b.cells.length === 3 ? " cells--3" : ""));
+    if (!b.single) b.grid = grid;
     b.cells.forEach(function (c) {
       var cell = make("label", "cell");
+      c.node = cell;
       cell.htmlFor = c.id;
       if (c.cap) cell.appendChild(make("span", "cap", c.cap));
       cell.appendChild(makeInput(c, b));
@@ -527,34 +597,75 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 
     // If every box in the block holds a valid grade, the weight label switches to the filled color.
     BLOCKS.forEach(function (b) {
-      var done = b.cells.every(function (c) { return res.bad[c.id] === false; });
+      var done = activeCells(b).every(function (c) { return res.bad[c.id] === false; });
       b.node.setAttribute("data-done", done ? "true" : "false");
     });
   }
 
+  // Applies the chosen level to the screen: which boxes exist, the weight labels, the rule text and the ruler under the result.
+  function applyLevel() {
+    var L = LEVELS[level];
+    BLOCKS.forEach(function (b) {
+      var count = 0;
+      b.cells.forEach(function (c) {
+        var on = isActive(byId[c.id], level);
+        c.node.hidden = !on;
+        if (on) count++;
+      });
+      if (b.grid && !b.pair) b.grid.classList.toggle("cells--3", count === 3);
+      b.chip.textContent = chipText(b);
+    });
+    $("lvl").textContent = "Level " + level;
+    $("rule").textContent = L.rule;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="level"]'), function (r) {
+      r.checked = Number(r.value) === level;
+    });
+
+    var cuts = L.tiers.filter(function (t) { return t.min > 0; });
+    $("ruler").setAttribute("data-zones", String(L.tiers.length));
+    [$("t1"), $("t2")].forEach(function (tick, i) {
+      tick.hidden = i >= cuts.length;
+      if (i < cuts.length) {
+        tick.style.left = cuts[i].min + "%";
+        tick.querySelector("i").textContent = String(cuts[i].min);
+      }
+    });
+  }
+
   function save(raw) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: raw })); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: raw, level: level })); } catch (e) {}
   }
 
   function update() {
     var raw = {};
     FIELDS.forEach(function (f) { raw[f.id] = inputs[f.id].value; });
-    render(compute(raw), raw);
+    render(compute(raw, level), raw);
     save(raw);
   }
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="level"]'), function (r) {
+    r.addEventListener("change", function () {
+      if (!r.checked) return;
+      level = Number(r.value);
+      applyLevel();
+      update();
+    });
+  });
 
   document.addEventListener("input", function (e) {
     if (e.target && e.target.classList && e.target.classList.contains("fld")) update();
   });
 
-  // Enter: go to the next box, close the keyboard on the last one.
+  // Enter: go to the next box that is on screen, close the keyboard on the last one.
   host.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.keyCode !== 13) return;
     var t = e.target;
     if (!t || !t.classList || !t.classList.contains("fld")) return;
     e.preventDefault();
     var i = list.indexOf(t);
-    if (i >= 0 && i < list.length - 1) list[i + 1].focus(); else t.blur();
+    var j = i + 1;
+    while (j < list.length && list[j].parentNode.hidden) j++;
+    if (i >= 0 && j < list.length) list[j].focus(); else t.blur();
   });
 
   // Select the grade in the box when entering with a mouse. Not on touch screens.
@@ -638,7 +749,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   });
   document.addEventListener("focusout", function () { window.setTimeout(lift, 60); });
 
-  // Startup: delete the saved data of the old version, show the saved grades of this version if there are any.
+  // Startup: delete the saved data of the old version, show the saved grades and level of this version if there are any.
+  // Saved data without a level (from before the level buttons) opens in Level 2.
   var saved = null;
   try {
     localStorage.removeItem("ydyo-hazirlik-not-v1");
@@ -650,6 +762,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       inputs[f.id].value = v !== undefined && v !== null ? v : "";
     });
   }
+  if (saved && (saved.level === 1 || saved.level === 3)) level = saved.level;
+  applyLevel();
   update();
 })();
 </script>
