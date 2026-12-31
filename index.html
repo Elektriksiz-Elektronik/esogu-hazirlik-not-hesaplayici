@@ -123,6 +123,7 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
 .seg-opt input:focus-visible + span { outline: 3px solid var(--mark); outline-offset: 2px; }
 @media (hover: hover) { .seg-opt input:not(:checked):hover + span { background: rgba(255, 255, 255, .1); } }
 .rule { margin: 12px 2px 0; color: var(--hero-muted); font-size: 13.5px; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+.caveat { margin: 6px 2px 0; color: var(--hero-muted); font-size: 12px; font-weight: 500; line-height: 1.35; text-wrap: pretty; }
 
 /* Result bar */
 .result {
@@ -132,7 +133,8 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
   padding-bottom: env(safe-area-inset-bottom);
 }
 .res-in { max-width: var(--col); margin: 0 auto; padding: 10px 16px 12px; }
-.res-top { display: flex; align-items: center; gap: 14px; }
+.res-top { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 6px; }
+.finnote { width: 0; min-width: 100%; color: var(--t-warn); font-size: 12.5px; font-weight: 700; line-height: 1.2; }
 .score {
   flex: none; min-width: 6.2ch; font-size: 40px; line-height: 1; font-weight: 800;
   letter-spacing: -.02em; font-variant-numeric: tabular-nums;
@@ -203,6 +205,15 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 .fld.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
 .fld.bad:focus { box-shadow: 0 0 0 3px rgba(229, 72, 77, .3); }
 @media (hover: hover) { .fld:hover:not(:focus) { border-color: var(--accent-line); } }
+
+/* What happens to a red box */
+.warn {
+  margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad-ink);
+  font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
+}
+.warn p { margin: 0; }
+.warn p + p { margin-top: 5px; }
+.block--single .warn { grid-column: 1 / -1; margin-top: 2px; }
 
 /* Grade needed on the Endterm */
 .need { margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--accent-soft); display: flex; flex-direction: column; gap: 10px; }
@@ -277,7 +288,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 }
 @media (max-height: 480px) and (max-width: 959px) {
   .seg-opt span { height: 38px; }
-  .rule { display: none; }
+  .rule, .caveat { display: none; }
   .res-in { padding-top: 6px; padding-bottom: 6px; }
   .score { font-size: 32px; }
   .entered, .tick i { display: none; }
@@ -302,6 +313,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       <label class="seg-opt"><input type="radio" name="level" value="3" autocomplete="off"><span>Level 3</span></label>
     </div>
     <p class="rule" id="rule">80 or above gets the exemption exam. 70 or above moves to Level 3. Below 70 fails.</p>
+    <p class="caveat">These pass marks and the rounding are not confirmed by an official announcement for this year.</p>
   </div>
 </header>
 
@@ -327,6 +339,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
         <span class="pill" id="pill" data-tier="none">Enter grades</span>
         <span class="entered" id="filled">0/100 entered</span>
       </div>
+      <span class="finnote" id="finnote" hidden>Endterm not entered (counted as 0)</span>
     </div>
     <div class="ruler" id="ruler" data-zones="3" aria-hidden="true">
       <div class="track"><div class="fill" id="fill" data-tier="none"></div></div>
@@ -375,7 +388,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   var byId = {};
   BLOCKS.forEach(function (b) {
     b.cells.forEach(function (c) {
-      byId[c.id] = { id: c.id, w: c.w !== undefined ? c.w : b.w, max: b.max || 100, quiz: !!b.quiz, off1: !!c.off1 };
+      byId[c.id] = { id: c.id, name: c.aria.split(",")[0], w: c.w !== undefined ? c.w : b.w, max: b.max || 100, quiz: !!b.quiz, off1: !!c.off1 };
     });
   });
   var FIELDS = ORDER.map(function (id) { return byId[id]; });
@@ -416,22 +429,53 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   // Level 1 has no Writing Quiz 4.
   function isActive(f, level) { return !(level === 1 && f.off1); }
 
+  // Number rules. Level 1, 2 and 3 all use these and there are no per-level exceptions.
+  // Only the functions below round or compare grades.
+  //   average and points   nearest, a half goes up
+  //   grade still needed   next value up, so it is never shown too low
+  //   on screen            every grade has 2 decimals
+  // A computer keeps decimals in binary, so 69.995 is stored as 69.99499999999999 and a needed 100 comes out as 100.00000000000003.
+  // EPS is far smaller than any real difference between two grades: it only removes those leftovers.
+  var EPS = 1e-9;
+  function roundHalfUp(x, places) { var p = Math.pow(10, places); return Math.floor(x * p + 0.5 + EPS) / p; }
+  function roundUp(x, places) { var p = Math.pow(10, places); return Math.ceil(x * p - EPS) / p; }
+  function reaches(x, mark) { return x >= mark - EPS; }
+  function showGrade(x) { return x.toFixed(2); }
+
+  // The Endterm grade needed for a pass mark. sum is the total without the Endterm, share is the weight of the Endterm (0.3).
+  // 0: the average on screen already reaches the mark. null: even 100 is not enough.
+  function neededEndterm(sum, mark, share) {
+    if (reaches(roundHalfUp(sum, 2), mark)) return 0;
+    if (!reaches(roundHalfUp(sum + 100 * share, 2), mark)) return null;
+    return Math.min(100, roundUp((mark - sum) / share, 2));
+  }
+
   // Converts the text in a box to a 0-100 scale. pct is null if the box is empty.
-  // If it is not a number it counts as empty, if it is out of range it is clamped to the limit. bad=true in both cases.
+  // If it is not a number it counts as empty, if it is out of range it is clamped to the limit. bad=true in both cases,
+  // and issue says which one happened.
   function readGrade(raw, max) {
     var s = String(raw).trim().replace(",", ".");
-    if (s === "") return { pct: null, bad: null };
+    if (s === "") return { pct: null, bad: null, issue: null };
     var n = Number(s);
+    var issue = isNaN(n) ? "text" : n > max ? "high" : n < 0 ? "low" : null;
     return {
-      pct: isNaN(n) ? null : Math.min(max, Math.max(0, n)) * 100 / max,
-      bad: isNaN(n) || n < 0 || n > max
+      pct: issue === "text" ? null : Math.min(max, Math.max(0, n)) * 100 / max,
+      bad: issue !== null,
+      issue: issue
     };
+  }
+
+  // What the warning under a red box says.
+  function warning(f, typed, issue) {
+    if (issue === "high") return f.name + ": " + typed + " is above the maximum of " + f.max + ", counted as " + f.max + ".";
+    if (issue === "low") return f.name + ": " + typed + " is below 0, counted as 0.";
+    return f.name + ": \u201c" + typed + "\u201d is not a number, not counted.";
   }
 
   // The calculation is here. Box texts and the level go in, everything shown on screen comes out.
   function compute(raw, level) {
     var TIERS = LEVELS[level].tiers;
-    var sum = 0, filledW = 0, vals = {}, bad = {};
+    var sum = 0, filledW = 0, vals = {}, bad = {}, warn = {};
 
     FIELDS.forEach(function (f) {
       if (!isActive(f, level)) { vals[f.id] = null; bad[f.id] = null; return; }
@@ -439,44 +483,47 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       var w = weightOf(f, level);
       vals[f.id] = g.pct;
       bad[f.id] = g.bad;
+      if (g.issue !== null) warn[f.id] = warning(f, String(raw[f.id]).trim(), g.issue);
       if (g.pct !== null) {
         sum += g.pct * w / 100;
         filledW += w;
       }
     });
 
-    // Floating point leaves tiny leftovers (69.995 is stored as 69.99499999999999, 100 as 100.00000000000003).
-    // For Levels 1 and 3, clean() removes them before anything is rounded or compared. Level 2 is left as it was.
-    function clean(x) { return level === 2 ? x : Math.round(x * 1e7) / 1e7; }
-    var s = Math.round(clean(sum * 100)) / 100;
-    var tier = TIERS.find(function (t) { return s >= t.min; });
+    var s = roundHalfUp(sum, 2);
+    var tier = TIERS.find(function (t) { return reaches(s, t.min); });
+    var points = String(roundHalfUp(filledW, 2));
+    var endtermEmpty = filledW > 0 && vals.fin === null;
 
     var res = {
       bad: bad,
-      score: filledW ? s.toFixed(2) : "-",
+      warn: warn,
+      score: filledW ? showGrade(s) : "-",
       pill: filledW ? tier.t : "Enter grades",
       tier: filledW ? tier.k : "none",
-      filledShort: filledW.toFixed(0) + "/100 entered",
-      filledFull: filledW.toFixed(0) + "/100 points entered" + (filledW < 100 && filledW ? ", blanks count as 0" : ""),
+      filledShort: points + "/100 entered",
+      filledFull: points + "/100 points entered" + (filledW && !reaches(filledW, 100) ? ", blanks count as 0" : ""),
       fill: Math.min(100, s) + "%",
+      endtermEmpty: endtermEmpty,
       need: null
     };
 
     // If the Endterm is empty and at least one grade is entered, calculate the Endterm grade needed for each target.
-    if (filledW && vals.fin === null) {
-      var missing = 100 - filledW - 30;
+    if (endtermEmpty) {
+      var share = weightOf(byId.fin, level) / 100;
+      var missing = 100 - filledW - weightOf(byId.fin, level);
       res.need = {
         heading: "What do I need on the Endterm?",
         lines: TIERS.filter(function (t) { return t.min > 0; }).map(function (t) {
-          var h = clean((t.min - sum) / 0.3 * 100); // needed Endterm grade, in hundredths
+          var n = neededEndterm(sum, t.min, share);
           var line = { label: t.t + " (" + t.min + ")", key: t.k, text: "", value: null };
-          if (h <= 0) line.text = "Guaranteed, no Endterm needed";
-          else if (h > 10000) line.text = "Not enough, even with 100 on the Endterm";
-          else { line.text = "On the Endterm you need at least "; line.value = String(Math.ceil(h) / 100); }
+          if (n === 0) line.text = "Guaranteed, no Endterm needed";
+          else if (n === null) line.text = "Not enough, even with 100 on the Endterm";
+          else { line.text = "On the Endterm you need at least "; line.value = showGrade(n); }
           return line;
         }),
         note: missing > 0.01
-          ? "Grades worth " + missing.toFixed(1) + " points besides the Endterm are empty and count as 0. Enter them and the target goes down."
+          ? "Grades worth " + String(roundHalfUp(missing, 2)) + " points besides the Endterm are empty and count as 0. Enter them and the target goes down."
           : null
       };
     }
@@ -550,6 +597,12 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     });
     if (!b.single) sec.appendChild(grid);
 
+    b.warn = make("div", "warn");
+    b.warn.id = "warn" + bi;
+    b.warn.setAttribute("role", "status");
+    b.warn.hidden = true;
+    sec.appendChild(b.warn);
+
     if (b.need) {
       needBox = make("div", "need");
       needBox.hidden = true;
@@ -586,6 +639,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     var fill = $("fill");
     fill.style.width = res.fill;
     fill.setAttribute("data-tier", res.tier);
+    $("finnote").hidden = !res.endtermEmpty;
 
     renderNeed(res.need);
 
@@ -599,9 +653,23 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     });
 
     // If every box in the block holds a valid grade, the weight label switches to the filled color.
+    // Red boxes are explained under their block.
     BLOCKS.forEach(function (b) {
       var done = activeCells(b).every(function (c) { return res.bad[c.id] === false; });
       b.node.setAttribute("data-done", done ? "true" : "false");
+
+      var lines = [];
+      b.cells.forEach(function (c) {
+        if (res.warn[c.id]) { lines.push(res.warn[c.id]); inputs[c.id].setAttribute("aria-describedby", b.warn.id); }
+        else inputs[c.id].removeAttribute("aria-describedby");
+      });
+      // Rewritten only when it changes, so a screen reader does not repeat it on every key press.
+      if (b.warnText !== lines.join("\n")) {
+        b.warnText = lines.join("\n");
+        b.warn.textContent = "";
+        lines.forEach(function (text) { b.warn.appendChild(make("p", null, text)); });
+        b.warn.hidden = !lines.length;
+      }
     });
   }
 
@@ -656,7 +724,12 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   });
 
   document.addEventListener("input", function (e) {
-    if (e.target && e.target.classList && e.target.classList.contains("fld")) update();
+    var t = e.target;
+    if (!(t && t.classList && t.classList.contains("fld"))) return;
+    update();
+    // The warning under the box must not stay behind the result bar.
+    var warn = t.getAttribute("aria-describedby");
+    if (warn && document.activeElement === t) clearBar($(warn));
   });
 
   // Enter: go to the next box that is on screen, close the keyboard on the last one.
