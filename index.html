@@ -44,6 +44,7 @@
   --hero: #0e2352; --hero-ink: #ffffff; --hero-muted: rgba(255, 255, 255, .72); --hero-line: rgba(255, 255, 255, .18);
   --t-good: #4be3a0; --t-warn: #ffb04d; --t-bad: #ff7b76;
   --z-good: rgba(75, 227, 160, .3); --z-warn: rgba(255, 176, 77, .34); --z-bad: rgba(255, 123, 118, .28);
+  --key: #2b6fe0; --key-lip: #174391; --mark-lip: #b8920c;
   --pill-good: rgba(75, 227, 160, .2); --pill-good-ink: #9af2c8;
   --pill-warn: rgba(255, 176, 77, .22); --pill-warn-ink: #ffd197;
   --pill-bad: rgba(255, 123, 118, .22); --pill-bad-ink: #ffb8b4;
@@ -109,19 +110,29 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
 .theme[data-mode="dark"] .i-moon { display: none; }
 
 /* Level selector */
-.seg {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 16px; padding: 4px;
-  border: 1.5px solid var(--hero-line); border-radius: 16px;
-}
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-bottom: 5px; }
 .seg-opt { position: relative; display: block; margin: 0; }
 .seg-opt input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .seg-opt span {
-  display: grid; place-items: center; height: 44px; border-radius: 11px; color: var(--hero-ink);
-  font-size: 15px; font-weight: 700; line-height: 1; transition: background-color .15s, color .15s;
+  display: flex; align-items: center; justify-content: center; gap: 7px; height: 52px; border-radius: 14px;
+  background: var(--key); color: #fff; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap;
+  box-shadow: 0 5px 0 var(--key-lip), 0 10px 16px -6px rgba(0, 0, 0, .6), inset 0 1.5px 0 rgba(255, 255, 255, .3);
+  transition: transform .08s, box-shadow .08s, background-color .15s, color .15s;
 }
-.seg-opt input:checked + span { background: var(--mark); color: var(--on-mark); }
-.seg-opt input:focus-visible + span { outline: 3px solid var(--mark); outline-offset: 2px; }
-@media (hover: hover) { .seg-opt input:not(:checked):hover + span { background: rgba(255, 255, 255, .1); } }
+.seg-opt input:active + span { transform: translateY(4px); box-shadow: 0 1px 0 var(--key-lip), inset 0 1.5px 0 rgba(255, 255, 255, .2); }
+.seg-opt input:checked + span {
+  background: var(--mark); color: var(--on-mark); transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--mark-lip), inset 0 1.5px 0 rgba(255, 255, 255, .55);
+}
+.seg-opt input:checked + span::before {
+  content: ""; flex: none; width: 6px; height: 11px; margin-top: -3px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.seg-opt input:focus-visible + span { outline: 3px solid var(--mark); outline-offset: 3px; }
+@media (hover: hover) {
+  .seg-opt input:not(:checked):not(:active):hover + span {
+    transform: translateY(-2px); box-shadow: 0 7px 0 var(--key-lip), 0 13px 18px -6px rgba(0, 0, 0, .6), inset 0 1.5px 0 rgba(255, 255, 255, .3);
+  }
+}
 .rule { margin: 12px 2px 0; color: var(--hero-muted); font-size: 13.5px; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
 .caveat { margin: 6px 2px 0; color: var(--hero-muted); font-size: 12px; font-weight: 500; line-height: 1.35; text-wrap: pretty; }
 
@@ -139,9 +150,12 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
   flex: none; min-width: 6.2ch; font-size: 40px; line-height: 1; font-weight: 800;
   letter-spacing: -.02em; font-variant-numeric: tabular-nums;
 }
+.avg { flex: none; }
+.avg-cap { display: block; margin-bottom: 2px; color: var(--hero-muted); font-size: 12px; font-weight: 700; line-height: 1.1; }
+.score[data-empty="true"] { opacity: .4; }
 .res-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .pill {
-  padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: var(--hero-ink);
+  white-space: nowrap; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: var(--hero-ink);
   font-size: 13.5px; font-weight: 800; line-height: 1.25;
 }
 .pill[data-tier="good"] { background: var(--pill-good); color: var(--pill-good-ink); }
@@ -162,8 +176,26 @@ h1 { margin: 0; min-width: 0; padding-top: 3px; font-size: 21px; line-height: 1.
 .tick::before { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: 14px; border-radius: 1px; background: #fff; opacity: .92; }
 .tick i {
   position: absolute; left: 0; top: 16px; transform: translateX(-50%);
-  color: var(--hero-muted); font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--hero-muted); font-size: 11.5px; font-style: normal; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+.tick[data-side="after"] i { transform: translateX(-4px); }
+.tick[data-side="before"] i { transform: translateX(calc(-100% + 4px)); }
+.tick[data-k="good"] i { color: var(--t-good); }
+.tick[data-k="warn"] i { color: var(--t-warn); }
+.goals { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--hero-line); }
+.goals p { margin: 0; color: var(--hero-muted); font-size: 12.5px; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.goals table { width: 100%; border-collapse: collapse; line-height: 1.25; }
+.goals th, .goals td { padding: 1px 0 1px 8px; text-align: right; vertical-align: bottom; }
+.goals th:first-child { padding-left: 0; text-align: left; }
+.goals thead th { color: var(--hero-muted); font-size: 11.5px; font-weight: 700; }
+.goals tbody th { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.goals tbody th[data-k="good"] { color: var(--t-good); }
+.goals tbody th[data-k="warn"] { color: var(--t-warn); }
+.goals td { font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.goals .goals-note { margin-top: 3px; color: var(--pill-good-ink); }
+/* Phone keyboard open: keep the bar low */
+.result.kb .ruler, .result.kb .finnote, .result.kb .goals p, .result.kbs .goals, .result.kb .goals[data-table="false"] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .fill { transition: width .35s ease; }
   .result { transition: transform .15s ease-out; }
@@ -234,7 +266,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 
 /* Page footer: signature and link */
 .site-foot {
-  max-width: var(--col); margin: 0 auto; padding: 24px 16px calc(var(--bar-h, 112px) + 28px);
+  max-width: var(--col); margin: 0 auto; padding: 24px 16px calc(var(--bar-h, 112px) + var(--kb-h, 0px) + 28px);
   display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
 }
 .by { margin: 0; color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.3; }
@@ -252,8 +284,19 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   .bhead { column-gap: 8px; }
   .chip { padding: 4px 9px; }
 }
-@media (min-width: 560px) {
-  .res-in { display: flex; align-items: center; gap: 24px; padding: 12px 20px; }
+@media (min-width: 360px) and (max-width: 379px) {
+  .pill { padding: 3px 10px; font-size: 13px; }
+}
+@media (max-width: 699px) {
+  .res-info { flex: 1 1 0; }
+}
+@media (max-width: 359px) {
+  .score { font-size: 34px; min-width: 5.6ch; }
+  .pill { white-space: normal; border-radius: 12px; }
+}
+@media (min-width: 700px) {
+  .res-in { padding: 12px 20px; }
+  .res-row { display: flex; align-items: center; gap: 24px; }
   .res-top { flex: none; }
   .ruler { flex: 1; min-width: 0; margin-top: 0; }
 }
@@ -287,12 +330,14 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   h2 { font-size: 24px; }
 }
 @media (max-height: 480px) and (max-width: 959px) {
-  .seg-opt span { height: 38px; }
+  .seg-opt span { height: 40px; }
+  .avg-cap { display: none; }
   .rule, .caveat { display: none; }
   .res-in { padding-top: 6px; padding-bottom: 6px; }
   .score { font-size: 32px; }
   .entered, .tick i { display: none; }
   .ruler { padding-bottom: 6px; }
+  .goals { display: none; }
 }
 </style>
 </head>
@@ -331,21 +376,27 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   </a>
 </footer>
 
-<aside class="result" id="result" aria-label="Result">
+<aside class="result" id="result" aria-label="Sonuç" lang="tr">
   <div class="res-in">
+    <div class="res-row">
     <div class="res-top" role="status" aria-live="polite">
-      <div class="score" id="score">-</div>
-      <div class="res-info">
-        <span class="pill" id="pill" data-tier="none">Enter grades</span>
-        <span class="entered" id="filled">0/100 entered</span>
+      <div class="avg">
+        <span class="avg-cap">Puanın</span>
+        <div class="score" id="score" data-empty="true">0.00</div>
       </div>
-      <span class="finnote" id="finnote" hidden>Endterm not entered (counted as 0)</span>
+      <div class="res-info">
+        <span class="pill" id="pill" data-tier="none">Notlarını gir</span>
+        <span class="entered" id="filled">0/100 puan girildi</span>
+      </div>
+      <span class="finnote" id="finnote" hidden>Final girilmedi (0 varsayıldı)</span>
     </div>
     <div class="ruler" id="ruler" data-zones="3" aria-hidden="true">
       <div class="track"><div class="fill" id="fill" data-tier="none"></div></div>
-      <span class="tick" id="t1" style="left:80%"><i>80</i></span>
-      <span class="tick" id="t2" style="left:70%"><i>70</i></span>
+      <span class="tick" id="t1" data-side="after" data-k="good" style="left:80%"><i>Muafiyet: 80</i></span>
+      <span class="tick" id="t2" data-side="before" data-k="warn" style="left:70%"><i>Level 3: 70</i></span>
     </div>
+    </div>
+    <div class="goals" id="goals" hidden></div>
   </div>
 </aside>
 
@@ -393,28 +444,30 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   });
   var FIELDS = ORDER.map(function (id) { return byId[id]; });
 
-  // What each level changes: the tiers (score limits and their names) and the short rule shown under the level buttons.
+  // What each level changes: the tiers (score limits, their Turkish names) and the short rule shown under the level buttons.
+  // t: the badge in the result bar. goal: the line in the Endterm box. tick: the name on the ruler and in the result table.
+  // exam: reaching this mark gives the exemption exam.
   // Level 1 also changes the quiz weights and has no Writing Quiz 4 (see weightOf and isActive). Level 2 is the default.
   var LEVELS = {
     1: {
       tiers: [
-        { min: 70, t: "Moves to Level 2", k: "good" },
-        { min: 0, t: "Failed", k: "bad" }
+        { min: 70, t: "Level 2'ye geçtin", goal: "Level 2'ye geçmek için", tick: "Level 2", k: "good" },
+        { min: 0, t: "Kaldın", k: "bad" }
       ],
       rule: "70 or above moves to Level 2. Below 70 fails."
     },
     2: {
       tiers: [
-        { min: 80, t: "Exemption exam", k: "good" },
-        { min: 70, t: "Moves to Level 3", k: "warn" },
-        { min: 0, t: "Failed", k: "bad" }
+        { min: 80, t: "Muafiyet sınavı hakkı", goal: "Muafiyet sınavı için", tick: "Muafiyet", k: "good", exam: true },
+        { min: 70, t: "Level 3'e geçtin", goal: "Level 3'e geçmek için", tick: "Level 3", k: "warn" },
+        { min: 0, t: "Kaldın", k: "bad" }
       ],
       rule: "80 or above gets the exemption exam. 70 or above moves to Level 3. Below 70 fails."
     },
     3: {
       tiers: [
-        { min: 70, t: "Exemption exam", k: "good" },
-        { min: 0, t: "Failed", k: "bad" }
+        { min: 70, t: "Muafiyet sınavı hakkı", goal: "Muafiyet sınavı için", tick: "Muafiyet", k: "good", exam: true },
+        { min: 0, t: "Kaldın", k: "bad" }
       ],
       rule: "70 or above gets the exemption exam. Below 70 fails."
     }
@@ -472,6 +525,36 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     return f.name + ": \u201c" + typed + "\u201d is not a number, not counted.";
   }
 
+  // The small table in the result bar: what the Endterm has to be, or how far the total is from each pass mark.
+  // Empty grades count as 0. The second column of the Endterm table is only an estimate: empty grades at the average of the entered ones.
+  function needText(n) { return n === 0 ? "garanti" : n === null ? "100 yetmez" : showGrade(n); }
+  function goals(cuts, level, vals, sum, s, filledW) {
+    var g = { hint: null, head: null, rows: [], note: null };
+    function row(t, cells) { g.rows.push({ name: t.tick + " (" + t.min + ")", key: t.k, cells: cells }); }
+    if (vals.fin !== null) {
+      g.head = ["Hedef", "Durum"];
+      cuts.forEach(function (t) {
+        var d = roundHalfUp(Math.abs(s - t.min), 2);
+        row(t, [!reaches(s, t.min) ? showGrade(d) + " puan eksik" : d ? showGrade(d) + " puan fazla" : "tam sınırda"]);
+      });
+    } else if (vals.mid === null) {
+      g.hint = "Midterm'i girince finalden kaç alman gerektiği burada çıkar.";
+    } else {
+      var share = weightOf(byId.fin, level) / 100;
+      var missing = 100 - filledW - weightOf(byId.fin, level);
+      var blanks = missing > 0.01;
+      var avg = roundHalfUp(sum / filledW * 100, 2);
+      g.head = blanks ? ["Finalden en az", "Boşlar 0 kalırsa", "Boşlar ortalaman (" + avg + ") olursa"] : ["Hedef", "Finalden en az"];
+      cuts.forEach(function (t) {
+        var cells = [needText(neededEndterm(sum, t.min, share))];
+        if (blanks) cells.push(needText(neededEndterm(sum + missing * avg / 100, t.min, share)));
+        row(t, cells);
+      });
+    }
+    if (cuts.some(function (t) { return t.exam && reaches(s, t.min); })) g.note = "Muafiyet sınavından 70 ve üstü alırsan hazırlık biter.";
+    return g;
+  }
+
   // The calculation is here. Box texts and the level go in, everything shown on screen comes out.
   function compute(raw, level) {
     var TIERS = LEVELS[level].tiers;
@@ -498,33 +581,40 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     var res = {
       bad: bad,
       warn: warn,
-      score: filledW ? showGrade(s) : "-",
-      pill: filledW ? tier.t : "Enter grades",
+      score: showGrade(filledW ? s : 0),
+      empty: !filledW,
+      pill: filledW ? tier.t : "Notlarını gir",
       tier: filledW ? tier.k : "none",
-      filledShort: points + "/100 entered",
-      filledFull: points + "/100 points entered" + (filledW && !reaches(filledW, 100) ? ", blanks count as 0" : ""),
+      filledShort: points + "/100 puan girildi",
+      filledFull: points + "/100 puan girildi" + (filledW && !reaches(filledW, 100) ? ", boşlar 0 sayılır" : ""),
       fill: Math.min(100, s) + "%",
       endtermEmpty: endtermEmpty,
-      need: null
+      need: null,
+      goals: null
     };
+    // Before the Endterm a total under every pass mark is not a fail yet.
+    res.pillTier = res.tier;
+    if (endtermEmpty && tier.min === 0) { res.pill = "Henüz geçmedin"; res.pillTier = "wait"; }
+    if (filledW) res.goals = goals(TIERS.filter(function (t) { return t.min > 0; }), level, vals, sum, s, filledW);
 
     // If the Endterm is empty and at least one grade is entered, calculate the Endterm grade needed for each target.
     if (endtermEmpty) {
       var share = weightOf(byId.fin, level) / 100;
       var missing = 100 - filledW - weightOf(byId.fin, level);
       res.need = {
-        heading: "What do I need on the Endterm?",
+        heading: "Finalden kaç almam gerekiyor?",
         lines: TIERS.filter(function (t) { return t.min > 0; }).map(function (t) {
           var n = neededEndterm(sum, t.min, share);
-          var line = { label: t.t + " (" + t.min + ")", key: t.k, text: "", value: null };
-          if (n === 0) line.text = "Guaranteed, no Endterm needed";
-          else if (n === null) line.text = "Not enough, even with 100 on the Endterm";
-          else { line.text = "On the Endterm you need at least "; line.value = showGrade(n); }
+          var line = { label: t.goal + " (" + t.min + ")", key: t.k, text: "", value: null };
+          if (n === 0) line.text = "Garanti: finalden 0 alsan bile yetiyor";
+          else if (n === null) line.text = "Finalden 100 alsan bile yetmiyor";
+          else { line.text = "Finalden en az "; line.value = showGrade(n); }
           return line;
         }),
         note: missing > 0.01
-          ? "Grades worth " + String(roundHalfUp(missing, 2)) + " points besides the Endterm are empty and count as 0. Enter them and the target goes down."
-          : null
+          ? "Final dışında " + String(roundHalfUp(missing, 2)) + " puanlık not boş, 0 sayılıyor. Onları girince gereken not düşer."
+          : null,
+        best: "Kalan her şeyden 100 alırsan puanın en fazla " + showGrade(roundHalfUp(sum + 100 - filledW, 2)) + " olur."
       };
     }
     return res;
@@ -605,6 +695,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
 
     if (b.need) {
       needBox = make("div", "need");
+      needBox.lang = "tr";
       needBox.hidden = true;
       sec.appendChild(needBox);
     }
@@ -625,14 +716,45 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       needBox.appendChild(p);
     });
     if (need.note) needBox.appendChild(make("p", "foot", need.note));
+    needBox.appendChild(make("p", "foot", need.best));
     needBox.hidden = false;
+  }
+
+  function renderGoals(g) {
+    var box = $("goals");
+    var key = g ? JSON.stringify(g) : "";
+    if (box.shownKey === key) return;
+    box.shownKey = key;
+    box.textContent = "";
+    box.hidden = !g;
+    if (!g) return;
+    box.setAttribute("data-table", g.rows.length ? "true" : "false");
+    if (g.hint) box.appendChild(make("p", null, g.hint));
+    if (g.rows.length) {
+      var table = make("table"), head = make("thead"), top = make("tr"), body = make("tbody");
+      g.head.forEach(function (text) { var th = make("th", null, text); th.scope = "col"; top.appendChild(th); });
+      head.appendChild(top);
+      g.rows.forEach(function (r) {
+        var line = make("tr"), th = make("th", null, r.name);
+        th.scope = "row";
+        th.setAttribute("data-k", r.key);
+        line.appendChild(th);
+        r.cells.forEach(function (text) { line.appendChild(make("td", null, text)); });
+        body.appendChild(line);
+      });
+      table.appendChild(head);
+      table.appendChild(body);
+      box.appendChild(table);
+    }
+    if (g.note) box.appendChild(make("p", "goals-note", g.note));
   }
 
   function render(res, raw) {
     $("score").textContent = res.score;
+    $("score").setAttribute("data-empty", res.empty ? "true" : "false");
     var pill = $("pill");
     pill.textContent = res.pill;
-    pill.setAttribute("data-tier", res.tier);
+    pill.setAttribute("data-tier", res.pillTier);
     var filled = $("filled");
     filled.textContent = res.filledShort;
     filled.title = res.filledFull;
@@ -642,6 +764,7 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     $("finnote").hidden = !res.endtermEmpty;
 
     renderNeed(res.need);
+    renderGoals(res.goals);
 
     FIELDS.forEach(function (f) {
       var inp = inputs[f.id];
@@ -698,13 +821,15 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       tick.hidden = i >= cuts.length;
       if (i < cuts.length) {
         tick.style.left = cuts[i].min + "%";
-        tick.querySelector("i").textContent = String(cuts[i].min);
+        tick.querySelector("i").textContent = cuts[i].tick + ": " + cuts[i].min;
+        tick.setAttribute("data-k", cuts[i].k);
+        tick.setAttribute("data-side", cuts.length < 2 ? "center" : i ? "before" : "after");
       }
     });
   }
 
   function save(raw) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: raw, level: level })); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: raw })); } catch (e) {}
   }
 
   function update() {
@@ -712,6 +837,16 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     FIELDS.forEach(function (f) { raw[f.id] = inputs[f.id].value; });
     render(compute(raw, level), raw);
     save(raw);
+  }
+
+  document.addEventListener("touchstart", function () {}, { passive: true });
+  function hintLevels() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="level"]:not(:checked) + span'), function (key, i) {
+      if (key.animate) key.animate(
+        [{ translate: "0 0" }, { translate: "0 -8px", offset: 0.3 }, { translate: "0 0", offset: 0.55 }, { translate: "0 -3px", offset: 0.75 }, { translate: "0 0" }],
+        { duration: 800, delay: 700 + i * 220, easing: "ease-in-out" });
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="level"]'), function (r) {
@@ -727,9 +862,11 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
     var t = e.target;
     if (!(t && t.classList && t.classList.contains("fld"))) return;
     update();
-    // The warning under the box must not stay behind the result bar.
+    // Neither the box nor the warning under it may stay behind the result bar, which grows when the table appears.
+    if (document.activeElement !== t) return;
+    clearBar(t);
     var warn = t.getAttribute("aria-describedby");
-    if (warn && document.activeElement === t) clearBar($(warn));
+    if (warn) clearBar($(warn));
   });
 
   // Enter: go to the next box that is on screen, close the keyboard on the last one.
@@ -800,12 +937,22 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   // Only works while a grade box is focused and the page is not zoomed. The threshold is there so address bar movements are not counted.
   var vv = window.visualViewport;
   function isField(el) { return !!(el && el.classList && el.classList.contains("fld")); }
+  var kbH = 0;
   function lift() {
-    var off = 0;
+    var h = 0, off = 0;
     if (vv && isField(document.activeElement) && vv.scale < 1.05) {
-      off = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+      h = Math.round(window.innerHeight - vv.height);
+      off = h - Math.round(vv.offsetTop);
     }
-    bar.style.transform = off > 120 ? "translateY(" + (-off) + "px)" : "";
+    if (h <= 120) h = off = 0;
+    var opened = h > kbH;
+    kbH = h;
+    // Room at the end of the page, so that even the last box can be scrolled above the raised bar.
+    root.style.setProperty("--kb-h", h + "px");
+    bar.style.transform = off > 0 ? "translateY(" + (-off) + "px)" : "";
+    bar.classList.toggle("kb", h > 0);
+    bar.classList.toggle("kbs", h > 0 && vv.height < 400);
+    if (opened) clearBar(document.activeElement);
   }
   if (vv) { vv.addEventListener("resize", lift); vv.addEventListener("scroll", lift); }
 
@@ -825,8 +972,8 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
   });
   document.addEventListener("focusout", function () { window.setTimeout(lift, 60); });
 
-  // Startup: delete the saved data of the old version, show the saved grades and level of this version if there are any.
-  // Saved data without a level (from before the level buttons) opens in Level 2.
+  // Startup: delete the saved data of the old version and show the saved grades again.
+  // The page always opens in Level 2; anyone on another level taps its button.
   var saved = null;
   try {
     localStorage.removeItem("ydyo-hazirlik-not-v1");
@@ -838,9 +985,9 @@ h2 { margin: 0; font-size: 20px; line-height: 1.15; font-weight: 800; letter-spa
       inputs[f.id].value = v !== undefined && v !== null ? v : "";
     });
   }
-  if (saved && (saved.level === 1 || saved.level === 3)) level = saved.level;
   applyLevel();
   update();
+  hintLevels();
 })();
 </script>
 
